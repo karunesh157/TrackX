@@ -1,10 +1,13 @@
+# Help files
 HELP.md
+
+# Maven build files
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+# STS
 .apt_generated
 .classpath
 .factorypath
@@ -13,13 +16,13 @@ target/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
-.idea
+# IntelliJ IDEA
+.idea/
 *.iws
 *.iml
 *.ipr
 
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
@@ -29,7 +32,7 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
+# VS Code
 .vscode/
 
 # Sensitive configuration
@@ -52,5 +55,14 @@ application-secret.properties
 # Frontend dependencies
 node_modules/
 
-# Separate frontend repository
-/trackx-frontend/
+# Frontend build files
+/trackx-frontend/dist/
+
+# Frontend environment files
+/trackx-frontend/.env
+/trackx-frontend/.env.*
+!/trackx-frontend/.env.example
+
+# IMPORTANT:
+# Do not ignore the entire trackx-frontend folder.
+# Frontend source code must be uploaded to GitHub.

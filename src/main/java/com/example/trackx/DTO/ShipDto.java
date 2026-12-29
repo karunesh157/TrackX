@@ -53,7 +53,7 @@ public class ShipDto {
     // ==========================================
 
     @Pattern(
-            regexp = "PENDING|PICKED_UP|IN_TRANSIT|OUT_FOR_DELIVERY|DELIVERED",
+            regexp = "PENDING|CONFIRMED|PICKED_UP|IN_TRANSIT|OUT_FOR_DELIVERY|DELIVERED",
             message = "Invalid shipment status"
     )
     private String status = "PENDING";

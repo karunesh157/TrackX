@@ -5,12 +5,11 @@ import com.example.trackx.Security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.http.HttpMethod;
 
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -26,6 +25,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -37,7 +37,6 @@ public class SecurityConfig {
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter
     ) {
-
         this.jwtAuthenticationFilter =
                 jwtAuthenticationFilter;
     }
@@ -94,7 +93,9 @@ public class SecurityConfig {
                                 "/**"
                         ).permitAll()
 
-                        // Public authentication endpoints
+                        // ==================================
+                        // PUBLIC AUTHENTICATION ENDPOINTS
+                        // ==================================
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -102,7 +103,20 @@ public class SecurityConfig {
                                 "/api/auth/login"
                         ).permitAll()
 
-                        // WebSocket handshake
+                        // ==================================
+                        // FORGOT PASSWORD AND OTP
+                        // ==================================
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/forgot-password",
+                                "/api/auth/verify-otp",
+                                "/api/auth/reset-password"
+                        ).permitAll()
+
+                        // ==================================
+                        // WEBSOCKET HANDSHAKE
+                        // ==================================
 
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -114,6 +128,16 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/error"
                         ).permitAll()
+
+                        // ==================================
+                        // REPORTS AND ANALYTICS
+                        // ADMIN ONLY
+                        // ==================================
+
+                        .requestMatchers(
+                                "/api/reports",
+                                "/api/reports/**"
+                        ).hasRole("ADMIN")
 
                         // ==================================
                         // ADMIN ENDPOINTS
@@ -223,8 +247,7 @@ public class SecurityConfig {
                                 (request, response, authException) -> {
 
                                     response.setStatus(
-                                            HttpServletResponse
-                                                    .SC_UNAUTHORIZED
+                                            HttpServletResponse.SC_UNAUTHORIZED
                                     );
 
                                     response.setContentType(
@@ -238,9 +261,9 @@ public class SecurityConfig {
                                     response.getWriter().write(
                                             """
                                             {
-                                                "status": 401,
-                                                "error": "Unauthorized",
-                                                "message": "Authentication is required."
+                                                 "status": 401,
+                                                 "error": "Unauthorized",
+                                                 "message": "Authentication is required."
                                             }
                                             """
                                     );
@@ -251,8 +274,7 @@ public class SecurityConfig {
                                 (request, response, accessDeniedException) -> {
 
                                     response.setStatus(
-                                            HttpServletResponse
-                                                    .SC_FORBIDDEN
+                                            HttpServletResponse.SC_FORBIDDEN
                                     );
 
                                     response.setContentType(
@@ -266,9 +288,9 @@ public class SecurityConfig {
                                     response.getWriter().write(
                                             """
                                             {
-                                                "status": 403,
-                                                "error": "Forbidden",
-                                                "message": "You do not have permission to perform this operation."
+                                                 "status": 403,
+                                                 "error": "Forbidden",
+                                                 "message": "You do not have permission to perform this operation."
                                             }
                                             """
                                     );
@@ -297,8 +319,6 @@ public class SecurityConfig {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
-
-        // Localhost, local Wi-Fi and Ngrok HTTPS
 
         configuration.setAllowedOrigins(
                 List.of(

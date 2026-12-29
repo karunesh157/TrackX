@@ -1,0 +1,2037 @@
+/* ==========================================
+   TRACKX LIVE TRACKING SYSTEM
+========================================== */
+
+.shipments-page,
+.tracking-page {
+    --tx-primary: #2563eb;
+    --tx-text: #1e293b;
+    --tx-muted: #64748b;
+    --tx-border: #e2e8f0;
+    --tx-background: #f8fafc;
+    --tx-success: #16a34a;
+    --tx-danger: #dc2626;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    color: var(--tx-text);
+}
+
+.shipments-page *,
+.tracking-page * {
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.shipments-page .page-header,
+.tracking-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.shipments-page .page-header h1,
+.tracking-page .page-header h1 {
+    font-size: 28px;
+    font-weight: 750;
+    margin: 0 0 6px;
+    color: #0f172a;
+}
+
+.shipments-page .page-header p,
+.tracking-page .page-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.shipments-page .btn,
+.tracking-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+.shipments-page .btn-primary,
+.tracking-page .btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+}
+
+.shipments-page .btn-primary:hover,
+.tracking-page .btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.shipments-page .btn-secondary,
+.tracking-page .btn-secondary {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #dbe3ee;
+}
+
+.shipments-page .btn-secondary:hover,
+.tracking-page .btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.shipments-page button:disabled,
+.tracking-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.shipments-page .icon-button,
+.tracking-page .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+}
+
+.shipments-page .icon-button:hover,
+.tracking-page .icon-button:hover {
+    background: #e2e8f0;
+}
+
+/* ==========================================
+   LIVE CONNECTION INDICATOR
+========================================== */
+
+.live-connection-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.live-connection-badge.connected {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.live-connection-badge.disconnected {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+
+.connection-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.connected .connection-dot {
+    animation: trackx-live-pulse 2s infinite;
+}
+
+@keyframes trackx-live-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(22, 163, 74, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+    }
+}
+
+/* ==========================================
+   ALERT MESSAGES
+========================================== */
+
+.shipments-page .alert,
+.tracking-page .alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.shipments-page .alert-error,
+.tracking-page .alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.shipments-page .alert-success,
+.tracking-page .alert-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.shipments-page .alert button,
+.tracking-page .alert button {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* ==========================================
+   CARD DESIGN
+========================================== */
+
+.shipment-form-card,
+.shipment-table-card,
+.tracking-search-card,
+.tracking-summary-card,
+.tracking-progress-card,
+.tracking-details-card,
+.tracking-history-card,
+.live-map-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 24px;
+    min-width: 0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.shipments-page .section-header,
+.tracking-page .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.shipments-page .section-header h2,
+.tracking-page .section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+}
+
+.shipments-page .section-header h3,
+.tracking-page .section-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.shipments-page .section-header p,
+.tracking-page .section-header p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* ==========================================
+   SHIPMENT FORM
+========================================== */
+
+.shipments-page .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.shipments-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.shipments-page .form-group label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #334155;
+}
+
+.shipments-page .form-group input,
+.shipments-page .form-group select,
+.shipments-page .form-group textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 9px;
+    color: #1e293b;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.shipments-page .form-group input:focus,
+.shipments-page .form-group select:focus,
+.shipments-page .form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.shipments-page .form-group input:disabled,
+.shipments-page .form-group select:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.shipments-page select option:disabled {
+    color: #94a3b8;
+}
+
+.shipments-page .form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.shipments-page .form-group small,
+.field-hint {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.shipments-page .required {
+    color: #dc2626;
+    margin-left: 4px;
+}
+
+.shipments-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 20px;
+}
+
+/* ==========================================
+   GPS COORDINATE SECTION
+========================================== */
+
+.coordinate-section {
+    padding: 20px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.coordinate-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 20px;
+}
+
+.coordinate-section h3 svg {
+    color: #2563eb;
+}
+
+.gps-button {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.gps-button svg {
+    color: #2563eb;
+}
+
+/* ==========================================
+   SEARCH, FILTER AND SORT
+========================================== */
+
+.shipments-page .table-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.shipments-page .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 200px;
+    padding: 0 13px;
+    border: 1px solid #dbe3ee;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+}
+
+.shipments-page .search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 12px 0;
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+}
+
+.shipments-page .table-toolbar select,
+.shipments-page .pagination-controls select {
+    padding: 11px 13px;
+    border: 1px solid #dbe3ee;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* ==========================================
+   SHIPMENT TABLE
+========================================== */
+
+.shipments-page .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.shipments-page .shipments-table {
+    width: 100%;
+    min-width: 1650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.shipments-page .shipments-table thead {
+    background: #f8fafc;
+}
+
+.shipments-page .shipments-table th {
+    padding: 15px 14px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.shipments-page .shipments-table td {
+    padding: 16px 14px;
+    color: #334155;
+    font-size: 13px;
+    border-bottom: 1px solid #f1f5f9;
+    white-space: nowrap;
+}
+
+.shipments-page .shipments-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.shipments-page .shipments-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.shipments-page .tracking-number {
+    color: #2563eb !important;
+    font-weight: 650;
+}
+
+.shipments-page .table-empty {
+    text-align: center;
+    padding: 50px 20px !important;
+    color: #64748b !important;
+}
+
+.shipments-page .table-empty svg {
+    color: #94a3b8;
+}
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+.shipments-page .status-badge,
+.tracking-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.picked-up {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.status-badge.in-transit {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-badge.out-for-delivery {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.status-badge.delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* ==========================================
+   TABLE ACTION BUTTONS
+========================================== */
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.shipments-page .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+}
+
+.shipments-page .action-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.action-btn.history-btn {
+    background: #f3e8ff;
+    color: #7c3aed;
+}
+
+.action-btn.edit-btn {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.action-btn.location-btn {
+    background: #cffafe;
+    color: #0891b2;
+}
+
+.action-btn.status-btn {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.action-btn.delivery-btn {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.action-btn.delete-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* ==========================================
+   PAGINATION
+========================================== */
+
+.shipments-page .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 20px;
+}
+
+.shipments-page .pagination-info {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.shipments-page .pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.shipments-page .pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 8px;
+    color: #334155;
+    cursor: pointer;
+}
+
+.shipments-page .pagination-btn:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+/* ==========================================
+   MODAL OVERLAY
+========================================== */
+
+.shipments-page .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
+
+.shipments-page .modal-card {
+    background: #ffffff;
+    border-radius: 17px;
+    padding: 26px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+    animation: trackx-modal-enter 0.2s ease;
+}
+
+@keyframes trackx-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.shipments-page .location-modal {
+    max-width: 600px;
+}
+
+.shipments-page .delivery-modal {
+    max-width: 500px;
+}
+
+.shipments-page .history-modal {
+    max-width: 1050px;
+}
+
+.shipments-page .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.shipments-page .modal-header h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+}
+
+.shipments-page .modal-header p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.shipments-page .modal-card .alert {
+    margin-bottom: 16px;
+}
+
+/* ==========================================
+   DELIVERY DATE MODAL
+========================================== */
+
+.delivery-date-info {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 16px;
+}
+
+.delivery-date-info p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.delivery-date-info strong {
+    color: #334155;
+}
+
+/* ==========================================
+   TRACKING SEARCH CARD
+========================================== */
+
+.tracking-search-card {
+    padding: 28px;
+}
+
+.tracking-search-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tracking-search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.tracking-search-heading h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #0f172a;
+}
+
+.tracking-search-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.tracking-search-form {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.tracking-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 0 15px;
+    color: #64748b;
+}
+
+.tracking-input-wrapper:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.tracking-input-wrapper input {
+    width: 100%;
+    min-width: 0;
+    padding: 15px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-size: 15px;
+    font-family: inherit;
+    text-transform: uppercase;
+}
+
+.tracking-input-wrapper input::placeholder {
+    text-transform: none;
+    color: #94a3b8;
+}
+
+/* ==========================================
+   TRACKING LOADING AND EMPTY STATES
+========================================== */
+
+.tracking-loading,
+.tracking-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    min-height: 280px;
+    padding: 40px 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+}
+
+.tracking-loading svg {
+    color: #2563eb;
+}
+
+.tracking-loading h3,
+.tracking-empty-state h2 {
+    margin: 20px 0 8px;
+    color: #1e293b;
+}
+
+.tracking-loading p,
+.tracking-empty-state p {
+    max-width: 420px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.tracking-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.tracking-page .spinning {
+    animation: trackx-spin 1s linear infinite;
+}
+
+@keyframes trackx-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================
+   SHIPMENT TRACKING SUMMARY
+========================================== */
+
+.tracking-summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.tracking-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin-bottom: 7px;
+}
+
+.tracking-number-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tracking-number-row h2 {
+    font-size: 24px;
+    font-weight: 750;
+    color: #0f172a;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tracking-summary-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ==========================================
+   PICKUP TO DESTINATION
+========================================== */
+
+.tracking-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 22px 0;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.tracking-route-location {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tracking-route-location svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.tracking-route-location span,
+.tracking-current-location span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 5px;
+}
+
+.tracking-route-location strong {
+    color: #1e293b;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.tracking-route-arrow {
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.tracking-current-location {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    margin-bottom: 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+    background: #eff6ff;
+}
+
+.tracking-current-location svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.tracking-current-location strong {
+    color: #1d4ed8;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   TRACKING DETAIL GRIDS
+========================================== */
+
+.tracking-date-grid,
+.tracking-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.tracking-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    min-width: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.tracking-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e0eaff;
+    color: #2563eb;
+}
+
+.tracking-detail-item span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.tracking-detail-item strong {
+    display: block;
+    font-size: 14px;
+    color: #1e293b;
+    font-weight: 650;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   SHIPMENT PROGRESS BAR
+========================================== */
+
+.tracking-progress-percentage {
+    font-size: 29px;
+    font-weight: 750;
+    color: #2563eb;
+}
+
+.tracking-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 30px;
+    overflow: hidden;
+    margin: 12px 0 28px;
+}
+
+.tracking-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+            90deg,
+            #2563eb,
+            #60a5fa
+    );
+    border-radius: 30px;
+    transition: width 0.6s ease;
+}
+
+/* ==========================================
+   SHIPMENT STAGE TIMELINE
+========================================== */
+
+.tracking-stages {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.tracking-stage {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 0 0 30px;
+}
+
+.tracking-stage:last-child {
+    padding-bottom: 0;
+}
+
+.tracking-stage:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 48px;
+    bottom: 0;
+    left: 23px;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.tracking-stage.completed:not(:last-child)::after {
+    background: #86efac;
+}
+
+.tracking-stage-icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #f1f5f9;
+    color: #94a3b8;
+    border: 2px solid #e2e8f0;
+}
+
+.tracking-stage.completed .tracking-stage-icon {
+    background: #dcfce7;
+    color: #16a34a;
+    border-color: #86efac;
+}
+
+.tracking-stage.active .tracking-stage-icon {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 5px #dbeafe;
+}
+
+.tracking-stage-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.tracking-stage-content h3 {
+    margin: 0 0 5px;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tracking-stage-content p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 6px;
+}
+
+.tracking-stage-date {
+    display: inline-block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tracking-stage.completed .tracking-stage-date {
+    color: #15803d;
+}
+
+.tracking-stage.active .tracking-stage-date {
+    color: #2563eb;
+}
+
+.tracking-stage.pending .tracking-stage-content h3 {
+    color: #94a3b8;
+}
+
+.current-stage-badge {
+    padding: 6px 10px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   DELIVERED SUCCESS MESSAGE
+========================================== */
+
+.tracking-delivered-message {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    margin-top: 24px;
+    border-radius: 11px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.tracking-delivered-message svg {
+    flex-shrink: 0;
+}
+
+.tracking-delivered-message strong {
+    font-size: 15px;
+}
+
+.tracking-delivered-message p {
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+/* ==========================================
+   LIVE MAP CARD
+========================================== */
+
+.live-map-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.live-map-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.live-map-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.live-map-heading > svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.live-map-heading h2 {
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.live-map-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.live-map-container {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.live-map-container .leaflet-container {
+    font-family: inherit;
+    isolation: isolate;
+}
+
+.trackx-map-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.live-map-container .leaflet-popup-content-wrapper {
+    border-radius: 12px;
+}
+
+.live-map-container .leaflet-popup-content {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #334155;
+}
+
+.live-map-container .leaflet-popup-content strong {
+    color: #0f172a;
+}
+
+/* ==========================================
+   MAP LOCATION NOTICE
+========================================== */
+
+.map-location-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.map-location-notice svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* ==========================================
+   MAP LEGEND
+========================================== */
+
+.live-map-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 9px;
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.map-legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   MAP LOCATION DETAILS
+========================================== */
+
+.live-map-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.live-map-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    min-width: 0;
+}
+
+.live-map-detail svg {
+    color: #2563eb;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.live-map-detail span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.live-map-detail strong {
+    display: block;
+    color: #1e293b;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.live-map-coordinates {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   SHIPMENT TIMESTAMP CARDS
+========================================== */
+
+.shipment-timestamps {
+    margin-top: 25px;
+}
+
+.shipment-timestamps h3 {
+    color: #1e293b;
+    font-size: 18px;
+    margin: 0 0 16px;
+}
+
+.timestamp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.timestamp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.timestamp-card span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.timestamp-card strong {
+    color: #1e293b;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   PACKAGE DESCRIPTION AND REMARKS
+========================================== */
+
+.tracking-description,
+.tracking-remarks {
+    padding: 18px;
+    margin-top: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.tracking-description h3,
+.tracking-remarks h3 {
+    font-size: 15px;
+    font-weight: 650;
+    color: #1e293b;
+    margin: 0 0 8px;
+}
+
+.tracking-description p,
+.tracking-remarks p {
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.8;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   SHIPMENT HISTORY
+========================================== */
+
+.shipment-history-section {
+    margin-top: 28px;
+}
+
+.history-count {
+    display: inline-flex;
+    padding: 6px 11px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.history-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.history-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.history-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 40px;
+    bottom: -18px;
+    left: 19px;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.history-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.history-content {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+}
+
+.history-item.latest .history-content {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.history-item.latest .history-icon {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+.history-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.history-item-header strong {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.history-item-header > span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.history-content p {
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #475569;
+    overflow-wrap: anywhere;
+}
+
+.history-content small {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.history-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.history-item-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.history-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.history-location svg {
+    color: #2563eb;
+}
+
+.history-coordinates {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.history-item-header .latest-update-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   EMPTY HISTORY
+========================================== */
+
+.tracking-history-empty,
+.shipments-page .empty-state,
+.shipments-page .loading-state {
+    text-align: center;
+    padding: 35px 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.tracking-history-empty svg {
+    color: #94a3b8;
+}
+
+/* ==========================================
+   TRACKING CONNECTION FOOTER
+========================================== */
+
+.tracking-live-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.tracking-live-footer > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tracking-live-footer svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   SCROLLBAR STYLING
+========================================== */
+
+.shipments-page .table-responsive::-webkit-scrollbar,
+.shipments-page .modal-card::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.shipments-page .table-responsive::-webkit-scrollbar-track,
+.shipments-page .modal-card::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.shipments-page .table-responsive::-webkit-scrollbar-thumb,
+.shipments-page .modal-card::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+.shipments-page button:focus-visible,
+.tracking-page button:focus-visible,
+.shipments-page select:focus-visible,
+.tracking-page select:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   TABLET RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1024px) {
+
+    .shipment-form-card,
+    .shipment-table-card,
+    .tracking-search-card,
+    .tracking-summary-card,
+    .tracking-progress-card,
+    .tracking-details-card,
+    .tracking-history-card,
+    .live-map-card {
+        padding: 20px;
+    }
+
+    .timestamp-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .shipments-page .pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tracking-live-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 768px) {
+
+    .shipments-page,
+    .tracking-page {
+        gap: 18px;
+    }
+
+    .shipments-page .page-header,
+    .tracking-page .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .shipments-page .page-header h1,
+    .tracking-page .page-header h1 {
+        font-size: 23px;
+    }
+
+    .page-header-actions {
+        width: 100%;
+    }
+
+    .shipment-form-card,
+    .shipment-table-card,
+    .tracking-search-card,
+    .tracking-summary-card,
+    .tracking-progress-card,
+    .tracking-details-card,
+    .tracking-history-card,
+    .live-map-card {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .shipments-page .form-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .shipments-page .table-toolbar {
+        align-items: stretch;
+    }
+
+    .shipments-page .search-box {
+        flex-basis: 100%;
+    }
+
+    .shipments-page .table-toolbar select {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .tracking-search-form {
+        flex-direction: column;
+    }
+
+    .tracking-search-form .btn {
+        width: 100%;
+    }
+
+    .tracking-search-heading {
+        align-items: flex-start;
+    }
+
+    .tracking-search-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .tracking-search-heading h2 {
+        font-size: 18px;
+    }
+
+    .tracking-summary-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tracking-number-row h2 {
+        font-size: 19px;
+    }
+
+    .tracking-route {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .tracking-route-location {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .tracking-route-location strong {
+        font-size: 14px;
+    }
+
+    .tracking-route-location svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .tracking-date-grid,
+    .tracking-details-grid,
+    .live-map-details {
+        grid-template-columns: 1fr;
+    }
+
+    .tracking-stage {
+        gap: 12px;
+    }
+
+    .tracking-stage-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .tracking-stage:not(:last-child)::after {
+        left: 20px;
+        top: 42px;
+    }
+
+    .tracking-stage-content h3 {
+        font-size: 14px;
+    }
+
+    .current-stage-badge {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .live-map-container .leaflet-container {
+        height: 320px !important;
+    }
+
+    .live-map-header {
+        align-items: flex-start;
+    }
+
+    .live-map-heading h2 {
+        font-size: 17px;
+    }
+
+    .live-map-legend {
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .live-map-coordinates {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .shipments-page .modal-overlay {
+        padding: 12px;
+    }
+
+    .shipments-page .modal-card {
+        padding: 18px;
+        max-height: 92vh;
+        border-radius: 13px;
+    }
+
+    .shipments-page .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .timestamp-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .history-item {
+        gap: 10px;
+    }
+
+    .history-content {
+        padding: 13px;
+    }
+
+    .history-item-header {
+        align-items: flex-start;
+    }
+
+    .history-item-header strong {
+        font-size: 13px;
+    }
+
+    .coordinate-section {
+        padding: 14px;
+    }
+}
+
+/* ==========================================
+   SMALL MOBILE SCREENS
+========================================== */
+
+@media (max-width: 480px) {
+
+    .tracking-route {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tracking-route-arrow {
+        align-self: center;
+        transform: rotate(90deg);
+    }
+
+    .timestamp-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tracking-stage {
+        flex-wrap: wrap;
+    }
+
+    .current-stage-badge {
+        margin-left: 54px;
+    }
+
+    .tracking-summary-actions {
+        width: 100%;
+    }
+
+    .shipments-page .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .shipments-page .form-actions .btn {
+        width: 100%;
+    }
+
+    .shipments-page .pagination-controls {
+        gap: 8px;
+    }
+
+    .live-map-container .leaflet-container {
+        height: 280px !important;
+    }
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .connected .connection-dot,
+    .tracking-page .spinning,
+    .shipments-page .modal-card {
+        animation: none;
+    }
+
+    .tracking-progress-fill,
+    .shipments-page .action-btn,
+    .shipments-page .btn,
+    .tracking-page .btn {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   END OF TRACKX LIVE TRACKING STYLES
+========================================== */

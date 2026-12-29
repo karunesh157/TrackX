@@ -308,7 +308,7 @@ public class ShipController {
                     message = "Shipment status is required"
             )
             @Pattern(
-                    regexp = "PENDING|PICKED_UP|IN_TRANSIT|OUT_FOR_DELIVERY|DELIVERED",
+                    regexp = "PENDING|CONFIRMED|PICKED_UP|IN_TRANSIT|OUT_FOR_DELIVERY|DELIVERED",
                     message = "Invalid shipment status"
             )
             String status

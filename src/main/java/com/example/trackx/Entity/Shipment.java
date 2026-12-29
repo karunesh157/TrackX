@@ -89,6 +89,16 @@ public class Shipment {
     private String status = "PENDING";
 
     // ==========================================
+    // AUTOMATIC SHIPMENT PROGRESSION
+    // ==========================================
+
+    private Boolean autoProgressEnabled = false;
+
+    private LocalDateTime autoProgressStartedAt;
+
+    private LocalDateTime nextStatusUpdateAt;
+
+    // ==========================================
     // CURRENT LOCATION
     // ==========================================
 
@@ -167,6 +177,8 @@ public class Shipment {
     @Column(updatable = false)
     private LocalDateTime bookedAt;
 
+    private LocalDateTime confirmedAt;
+
     private LocalDateTime pickedUpAt;
 
     private LocalDateTime inTransitAt;
@@ -230,6 +242,11 @@ public class Shipment {
             liveTrackingActive = false;
         }
 
+        if (autoProgressEnabled == null) {
+
+            autoProgressEnabled = false;
+        }
+
         lastUpdated = now;
 
         updateDeliveryInformation();
@@ -247,6 +264,11 @@ public class Shipment {
         if (liveTrackingActive == null) {
 
             liveTrackingActive = false;
+        }
+
+        if (autoProgressEnabled == null) {
+
+            autoProgressEnabled = false;
         }
 
         updateDeliveryInformation();
@@ -290,6 +312,22 @@ public class Shipment {
             estimatedTravelTime = 0L;
 
             estimatedArrivalTime = deliveredAt;
+
+            // Stop automatic shipment progression
+
+            autoProgressEnabled = false;
+
+            nextStatusUpdateAt = null;
+        }
+
+        // Stop automation for cancelled shipments
+
+        if ("CANCELLED".equalsIgnoreCase(status) ||
+                "CANCELED".equalsIgnoreCase(status)) {
+
+            autoProgressEnabled = false;
+
+            nextStatusUpdateAt = null;
         }
     }
 }

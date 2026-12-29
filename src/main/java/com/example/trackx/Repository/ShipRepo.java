@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -109,6 +111,34 @@ public interface ShipRepo extends JpaRepository<Shipment, Long> {
 
     List<Shipment> findByDeliveryAgentIdIsNullAndStatusNot(
             String status
+    );
+
+    // ==========================================
+    // AUTOMATIC SHIPMENT PROGRESSION
+    // ==========================================
+
+    List<Shipment> findByAutoProgressEnabledTrue();
+
+    long countByAutoProgressEnabledTrue();
+
+    @Query("""
+            SELECT s FROM Shipment s
+            WHERE s.autoProgressEnabled = true
+            AND s.autoProgressStartedAt IS NOT NULL
+            AND s.nextStatusUpdateAt IS NOT NULL
+            AND s.nextStatusUpdateAt <= :currentTime
+            AND UPPER(s.status) IN (
+                'PENDING',
+                'CONFIRMED',
+                'PICKED_UP',
+                'IN_TRANSIT',
+                'OUT_FOR_DELIVERY'
+            )
+            ORDER BY s.nextStatusUpdateAt ASC
+            """)
+    List<Shipment> findShipmentsDueForProgress(
+            @Param("currentTime")
+            LocalDateTime currentTime
     );
 
     // ==========================================
@@ -217,5 +247,116 @@ public interface ShipRepo extends JpaRepository<Shipment, Long> {
             @Param("search") String search,
             @Param("status") String status,
             Pageable pageable
+    );
+
+    // ==========================================
+    // REPORTS AND ANALYTICS
+    // ==========================================
+
+    // Count shipments by status
+
+    long countByStatusIgnoreCase(
+            String status
+    );
+
+    // Find shipments by status
+
+    List<Shipment> findByStatusIgnoreCase(
+            String status
+    );
+
+    // Find shipments within date range
+
+    List<Shipment> findByShipmentDateBetween(
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    // Count shipments within date range
+
+    long countByShipmentDateBetween(
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    // Count shipments by status and date range
+
+    long countByStatusIgnoreCaseAndShipmentDateBetween(
+            String status,
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    // Find delayed shipments
+
+    @Query("""
+            SELECT s FROM Shipment s
+            WHERE s.expectedDeliveryDate < :today
+            AND UPPER(s.status) NOT IN (
+                'DELIVERED',
+                'CANCELLED',
+                'CANCELED'
+            )
+            """)
+    List<Shipment> findDelayedShipments(
+            @Param("today") LocalDate today
+    );
+
+    // Destination-wise shipment statistics
+
+    @Query("""
+            SELECT s.destination, COUNT(s)
+            FROM Shipment s
+            GROUP BY s.destination
+            ORDER BY COUNT(s) DESC
+            """)
+    List<Object[]> getDestinationStatistics();
+
+    // Status-wise shipment statistics
+
+    @Query("""
+            SELECT s.status, COUNT(s)
+            FROM Shipment s
+            GROUP BY s.status
+            """)
+    List<Object[]> getStatusStatistics();
+
+    // Find shipments delivered within date range
+
+    List<Shipment>
+    findByStatusIgnoreCaseAndActualDeliveryDateBetween(
+            String status,
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    // Count delayed shipments within date range
+
+    @Query("""
+            SELECT COUNT(s) FROM Shipment s
+            WHERE s.shipmentDate BETWEEN :startDate AND :endDate
+            AND s.expectedDeliveryDate < :today
+            AND UPPER(s.status) NOT IN (
+                'DELIVERED',
+                'CANCELLED',
+                'CANCELED'
+            )
+            """)
+    long countDelayedShipmentsByDateRange(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("today") LocalDate today
+    );
+
+    // Calculate total package weight
+
+    @Query("""
+            SELECT COALESCE(SUM(s.packageWeight), 0.0)
+            FROM Shipment s
+            WHERE s.shipmentDate BETWEEN :startDate AND :endDate
+            """)
+    Double getTotalPackageWeight(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
     );
 }

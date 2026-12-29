@@ -25,17 +25,35 @@ public class User {
     @Column(nullable = false)
     private Role role = Role.USER;
 
+    // JWT token version for session invalidation
+
+    @JsonIgnore
+    @Column(name = "token_version")
+    private Long tokenVersion = 0L;
+
+    // ==========================================
+    // CONSTRUCTORS
+    // ==========================================
+
     public User() {
     }
 
-    public User(String name, String email,
-                String password, Role role) {
+    public User(
+            String name,
+            String email,
+            String password,
+            Role role
+    ) {
 
         this.name = name;
         this.email = email;
         this.password = password;
         this.role = role;
     }
+
+    // ==========================================
+    // GETTERS AND SETTERS
+    // ==========================================
 
     public Long getId() {
         return id;
@@ -75,5 +93,46 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    // ==========================================
+    // TOKEN VERSION
+    // ==========================================
+
+    public Long getTokenVersion() {
+
+        return tokenVersion == null
+                ? 0L
+                : tokenVersion;
+    }
+
+    public void setTokenVersion(Long tokenVersion) {
+
+        this.tokenVersion =
+                tokenVersion == null
+                        ? 0L
+                        : tokenVersion;
+    }
+
+    // Invalidate previously issued JWT tokens
+
+    public void incrementTokenVersion() {
+
+        this.tokenVersion =
+                getTokenVersion() + 1;
+    }
+
+    // ==========================================
+    // ENTITY LIFECYCLE
+    // ==========================================
+
+    @PrePersist
+    @PreUpdate
+    public void initializeTokenVersion() {
+
+        if (tokenVersion == null) {
+
+            tokenVersion = 0L;
+        }
     }
 }

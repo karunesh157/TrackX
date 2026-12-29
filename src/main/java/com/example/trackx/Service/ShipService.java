@@ -55,6 +55,7 @@ public class ShipService {
 
     private static final List<String> STATUS_FLOW = List.of(
             "PENDING",
+            "CONFIRMED",
             "PICKED_UP",
             "IN_TRANSIT",
             "OUT_FOR_DELIVERY",
@@ -247,7 +248,10 @@ public class ShipService {
 
         shipment.setCourierPartner(null);
 
-        shipment.setExpectedDeliveryDate(null);
+        shipment.setAutoProgressEnabled(true);
+        shipment.setAutoProgressStartedAt(shipment.getBookedAt());
+        shipment.setNextStatusUpdateAt(shipment.getBookedAt().plusMinutes(30));
+        shipment.setExpectedDeliveryDate(shipment.getBookedAt().plusHours(48).toLocalDate());
 
         shipment.setActualDeliveryDate(null);
 
@@ -419,6 +423,7 @@ public class ShipService {
         // Update status timestamps
 
         if (!previousStatus.equals(newStatus)) {
+            stopAutomaticProgress(shipment);
 
             applyStatusTimestamp(
                     shipment,
@@ -603,6 +608,7 @@ public class ShipService {
         LocalDateTime now = LocalDateTime.now();
 
         shipment.setStatus(newStatus);
+        stopAutomaticProgress(shipment);
 
         shipment.setUpdatedBy(getCurrentEmail());
 
@@ -1445,6 +1451,12 @@ public class ShipService {
                 }
             }
 
+            case "CONFIRMED" -> {
+                if (shipment.getConfirmedAt() == null) {
+                    shipment.setConfirmedAt(now);
+                }
+            }
+
             case "PICKED_UP" -> {
 
                 if (shipment.getPickedUpAt() == null) {
@@ -1540,8 +1552,14 @@ public class ShipService {
             String description
     ) {
 
-        ShipmentHistory history =
-                new ShipmentHistory();
+        recordHistory(shipment, previousStatus, previousLocation,
+                eventType, description, getCurrentEmail());
+    }
+
+    private void recordHistory(Shipment shipment, String previousStatus,
+                               String previousLocation, String eventType,
+                               String description, String actor) {
+        ShipmentHistory history = new ShipmentHistory();
 
         history.setShipment(shipment);
 
@@ -1569,16 +1587,23 @@ public class ShipService {
 
         history.setDescription(description);
 
-        history.setUpdatedBy(getCurrentEmail());
+        history.setUpdatedBy(actor);
 
         history.setUpdatedAt(LocalDateTime.now());
 
         historyRepo.save(history);
 
-        webSocketService.notifyShipmentUpdate(
-                shipment,
-                eventType
-        );
+        org.springframework.transaction.support.TransactionSynchronizationManager
+                .registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            webSocketService.notifyShipmentUpdate(shipment, eventType);
+                        } catch (RuntimeException ex) {
+                            logger.warn("Shipment notification failed", ex);
+                        }
+                    }
+                });
     }
 
     // ==========================================
@@ -1708,6 +1733,10 @@ public class ShipService {
 
         if (newIndex == currentIndex) {
 
+            return;
+        }
+
+        if ("PENDING".equals(currentStatus) && "PICKED_UP".equals(newStatus)) {
             return;
         }
 
@@ -1859,5 +1888,53 @@ public class ShipService {
                     "You cannot access this shipment"
             );
         }
+    }
+
+    private void stopAutomaticProgress(Shipment shipment) {
+        shipment.setAutoProgressEnabled(false);
+        shipment.setNextStatusUpdateAt(null);
+    }
+
+    // Called only by the internal scheduler, not by a public endpoint.
+    @Transactional
+    public void progressAutomaticShipment(Long id) {
+        Shipment shipment = shipRepo.findById(id).orElse(null);
+        LocalDateTime now = LocalDateTime.now();
+        if (shipment == null || !Boolean.TRUE.equals(shipment.getAutoProgressEnabled())
+                || shipment.getAutoProgressStartedAt() == null
+                || shipment.getNextStatusUpdateAt() == null
+                || shipment.getNextStatusUpdateAt().isAfter(now)) {
+            return;
+        }
+        // Real agent/GPS activity takes precedence over simulation.
+        if (shipment.getDeliveryAgentId() != null || Boolean.TRUE.equals(shipment.getLiveTrackingActive())) {
+            stopAutomaticProgress(shipment);
+            return;
+        }
+        String previous = normalizeStatus(shipment.getStatus());
+        String previousLocation = shipment.getCurrentLocation();
+        LocalDateTime start = shipment.getAutoProgressStartedAt();
+        LocalDateTime stageTime = shipment.getNextStatusUpdateAt();
+        String next;
+        switch (previous) {
+            case "PENDING" -> { next = "CONFIRMED"; shipment.setNextStatusUpdateAt(start.plusHours(2)); }
+            case "CONFIRMED" -> { next = "PICKED_UP"; shipment.setNextStatusUpdateAt(start.plusHours(6)); }
+            case "PICKED_UP" -> { next = "IN_TRANSIT"; shipment.setNextStatusUpdateAt(start.plusHours(24)); }
+            case "IN_TRANSIT" -> { next = "OUT_FOR_DELIVERY"; shipment.setNextStatusUpdateAt(start.plusHours(48)); }
+            case "OUT_FOR_DELIVERY" -> { next = "DELIVERED"; stopAutomaticProgress(shipment); }
+            default -> { stopAutomaticProgress(shipment); return; }
+        }
+        shipment.setStatus(next);
+        applyStatusTimestamp(shipment, next, stageTime);
+        shipment.setUpdatedBy("SYSTEM");
+        shipment.setTrackingRemarks("Simulated status: " + next);
+        if ("DELIVERED".equals(next)) {
+            applyDeliveryInformation(shipment);
+            shipment.setLocationUpdatedAt(now);
+        }
+        validateDates(shipment);
+        Shipment saved = shipRepo.saveAndFlush(shipment);
+        recordHistory(saved, previous, previousLocation, "STATUS_UPDATED",
+                "Simulated automatic status changed from " + previous + " to " + next, "SYSTEM");
     }
 }

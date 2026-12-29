@@ -1,4 +1,3 @@
-
 package com.example.trackx.Service;
 
 import com.example.trackx.Entity.User;
@@ -25,7 +24,9 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long expiration;
 
-    // Generate JWT Token
+    // ==========================================
+    // GENERATE JWT TOKEN
+    // ==========================================
 
     public String generateToken(User user) {
 
@@ -33,7 +34,15 @@ public class JwtService {
 
                 .subject(user.getEmail())
 
-                .claim("role", user.getRole().name())
+                .claim(
+                        "role",
+                        user.getRole().name()
+                )
+
+                .claim(
+                        "tokenVersion",
+                        user.getTokenVersion()
+                )
 
                 .issuedAt(new Date())
 
@@ -49,14 +58,19 @@ public class JwtService {
                 .compact();
     }
 
-    // Extract Email
+    // ==========================================
+    // EXTRACT EMAIL
+    // ==========================================
 
     public String extractEmail(String token) {
 
-        return extractAllClaims(token).getSubject();
+        return extractAllClaims(token)
+                .getSubject();
     }
 
-    // Extract Role
+    // ==========================================
+    // EXTRACT ROLE
+    // ==========================================
 
     public String extractRole(String token) {
 
@@ -64,7 +78,21 @@ public class JwtService {
                 .get("role", String.class);
     }
 
-    // Extract Expiration Date
+    // ==========================================
+    // EXTRACT TOKEN VERSION
+    // ==========================================
+
+    public Long extractTokenVersion(String token) {
+
+        Long version = extractAllClaims(token)
+                .get("tokenVersion", Long.class);
+
+        return version == null ? 0L : version;
+    }
+
+    // ==========================================
+    // EXTRACT EXPIRATION DATE
+    // ==========================================
 
     public Date extractExpiration(String token) {
 
@@ -72,24 +100,36 @@ public class JwtService {
                 .getExpiration();
     }
 
-    // Check Token Expiration
+    // ==========================================
+    // CHECK TOKEN EXPIRATION
+    // ==========================================
 
     public boolean isTokenExpired(String token) {
 
         try {
 
-            return extractExpiration(token)
-                    .before(new Date());
+            Date expiry = extractExpiration(token);
 
-        } catch (JwtException | IllegalArgumentException ex) {
+            return expiry == null ||
+                    !expiry.after(new Date());
+
+        } catch (
+                JwtException |
+                IllegalArgumentException ex
+        ) {
 
             return true;
         }
     }
 
-    // Validate JWT Token
+    // ==========================================
+    // VALIDATE JWT TOKEN
+    // ==========================================
 
-    public boolean isTokenValid(String token, User user) {
+    public boolean isTokenValid(
+            String token,
+            User user
+    ) {
 
         try {
 
@@ -97,17 +137,41 @@ public class JwtService {
 
             String email = claims.getSubject();
 
+            Date expiry = claims.getExpiration();
+
+            Long tokenVersion = claims.get(
+                    "tokenVersion",
+                    Long.class
+            );
+
+            // Support previously generated tokens
+
+            if (tokenVersion == null) {
+
+                tokenVersion = 0L;
+            }
+
             return user.getEmail().equals(email)
 
-                    && claims.getExpiration().after(new Date());
+                    && expiry != null
 
-        } catch (JwtException | IllegalArgumentException ex) {
+                    && expiry.after(new Date())
+
+                    && user.getTokenVersion()
+                    .equals(tokenVersion);
+
+        } catch (
+                JwtException |
+                IllegalArgumentException ex
+        ) {
 
             return false;
         }
     }
 
-    // Extract All Claims
+    // ==========================================
+    // EXTRACT ALL CLAIMS
+    // ==========================================
 
     private Claims extractAllClaims(String token) {
 
@@ -122,7 +186,9 @@ public class JwtService {
                 .getPayload();
     }
 
-    // Generate Signing Key
+    // ==========================================
+    // GENERATE SIGNING KEY
+    // ==========================================
 
     private SecretKey getSigningKey() {
 
