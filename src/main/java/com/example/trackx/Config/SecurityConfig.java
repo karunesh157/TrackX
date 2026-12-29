@@ -1,3 +1,4 @@
+
 package com.example.trackx.Config;
 
 import com.example.trackx.Security.JwtAuthenticationFilter;
@@ -51,62 +52,38 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-
-                // ======================================
-                // DISABLE DEFAULT AUTHENTICATION
-                // ======================================
-
                 .csrf(csrf -> csrf.disable())
-
                 .formLogin(form -> form.disable())
-
                 .httpBasic(basic -> basic.disable())
 
-                // ======================================
                 // CORS CONFIGURATION
-                // ======================================
-
                 .cors(cors -> cors.configurationSource(
                         corsConfigurationSource()
                 ))
 
-                // ======================================
                 // STATELESS JWT AUTHENTICATION
-                // ======================================
-
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
 
-                // ======================================
                 // ROLE-BASED AUTHORIZATION
-                // ======================================
-
                 .authorizeHttpRequests(auth -> auth
-
-                        // CORS preflight requests
 
                         .requestMatchers(
                                 HttpMethod.OPTIONS,
                                 "/**"
                         ).permitAll()
 
-                        // ==================================
-                        // PUBLIC AUTHENTICATION ENDPOINTS
-                        // ==================================
-
+                        // PUBLIC AUTHENTICATION
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
 
-                        // ==================================
                         // FORGOT PASSWORD AND OTP
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/forgot-password",
@@ -114,51 +91,32 @@ public class SecurityConfig {
                                 "/api/auth/reset-password"
                         ).permitAll()
 
-                        // ==================================
                         // WEBSOCKET HANDSHAKE
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/ws"
                         ).permitAll()
 
-                        // Error endpoint
+                        // ERROR ENDPOINT
+                        .requestMatchers("/error").permitAll()
 
-                        .requestMatchers(
-                                "/error"
-                        ).permitAll()
-
-                        // ==================================
                         // REPORTS AND ANALYTICS
-                        // ADMIN ONLY
-                        // ==================================
-
                         .requestMatchers(
                                 "/api/reports",
                                 "/api/reports/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // ADMIN ENDPOINTS
-                        // ==================================
-
                         .requestMatchers(
                                 "/api/admin/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // DELIVERY AGENT ENDPOINTS
-                        // ==================================
-
                         .requestMatchers(
                                 "/api/agent/**"
                         ).hasRole("DELIVERY_AGENT")
 
-                        // ==================================
                         // SHARED TRACKING INFORMATION
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/shipments/*/tracking"
@@ -168,10 +126,7 @@ public class SecurityConfig {
                                 "DELIVERY_AGENT"
                         )
 
-                        // ==================================
                         // SHIPMENT BOOKING
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/shipments/book"
@@ -180,47 +135,32 @@ public class SecurityConfig {
                                 "USER"
                         )
 
-                        // ==================================
                         // ADMIN: CREATE SHIPMENTS
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/shipments",
                                 "/api/shipments/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // ADMIN: UPDATE SHIPMENTS
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/shipments/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // ADMIN: PARTIAL UPDATES
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/shipments/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // ADMIN: DELETE SHIPMENTS
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/shipments/**"
                         ).hasRole("ADMIN")
 
-                        // ==================================
                         // ADMIN AND USER: VIEW SHIPMENTS
-                        // ==================================
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/shipments",
@@ -230,17 +170,11 @@ public class SecurityConfig {
                                 "USER"
                         )
 
-                        // ==================================
                         // DENY UNKNOWN ENDPOINTS
-                        // ==================================
-
                         .anyRequest().denyAll()
                 )
 
-                // ======================================
                 // AUTHENTICATION ERROR HANDLING
-                // ======================================
-
                 .exceptionHandling(exception -> exception
 
                         .authenticationEntryPoint(
@@ -261,9 +195,9 @@ public class SecurityConfig {
                                     response.getWriter().write(
                                             """
                                             {
-                                                 "status": 401,
-                                                 "error": "Unauthorized",
-                                                 "message": "Authentication is required."
+                                                "status": 401,
+                                                "error": "Unauthorized",
+                                                "message": "Authentication is required."
                                             }
                                             """
                                     );
@@ -288,9 +222,9 @@ public class SecurityConfig {
                                     response.getWriter().write(
                                             """
                                             {
-                                                 "status": 403,
-                                                 "error": "Forbidden",
-                                                 "message": "You do not have permission to perform this operation."
+                                                "status": 403,
+                                                "error": "Forbidden",
+                                                "message": "You do not have permission to perform this operation."
                                             }
                                             """
                                     );
@@ -298,10 +232,7 @@ public class SecurityConfig {
                         )
                 )
 
-                // ======================================
                 // JWT AUTHENTICATION FILTER
-                // ======================================
-
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -325,7 +256,10 @@ public class SecurityConfig {
                         "http://localhost:5174",
                         "http://127.0.0.1:5174",
                         "http://192.168.0.103:5174",
-                        "https://unwatched-blinking-cauterize.ngrok-free.dev"
+                        "https://unwatched-blinking-cauterize.ngrok-free.dev",
+
+                        // DEPLOYED RENDER FRONTEND
+                        "https://trackx-frontend.onrender.com"
                 )
         );
 
