@@ -1,10 +1,11 @@
+
 import { getToken, logoutUser } from "./authApi";
 
 // ==========================================
 // REPORTS API URL
 // ==========================================
 
-const API_URL = "/api/reports";
+const API_URL = `${import.meta.env.VITE_API_URL || ""}/api/reports`;
 
 // ==========================================
 // GET SHIPMENT REPORT
@@ -15,7 +16,6 @@ export async function getReports(
     endDate = "",
     signal
 ) {
-
     const token = getToken();
 
     const params = new URLSearchParams();
@@ -39,11 +39,9 @@ export async function getReports(
     // ======================================
 
     const response = await fetch(url, {
-
         method: "GET",
 
         headers: {
-
             Accept: "application/json",
 
             ...(token
@@ -61,7 +59,6 @@ export async function getReports(
     // ======================================
 
     if (response.status === 401) {
-
         logoutUser();
 
         window.location.href = "/login";
@@ -76,7 +73,6 @@ export async function getReports(
     // ======================================
 
     if (response.status === 403) {
-
         throw new Error(
             "Only administrators can access reports."
         );
@@ -87,27 +83,21 @@ export async function getReports(
     // ======================================
 
     if (!response.ok) {
-
         let message =
             `Failed to load reports (${response.status})`;
 
         const errorText = await response.text();
 
         if (errorText) {
-
             try {
-
-                const errorData =
-                    JSON.parse(errorText);
+                const errorData = JSON.parse(errorText);
 
                 message =
                     errorData.message ||
                     errorData.detail ||
                     errorData.error ||
                     message;
-
             } catch {
-
                 message = errorText;
             }
         }

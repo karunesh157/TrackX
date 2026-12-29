@@ -1,11 +1,11 @@
-const AUTH_URL = "/api/auth";
+
+const AUTH_URL = `${import.meta.env.VITE_API_URL || ""}/api/auth`;
 
 // ==========================================
 // COMMON AUTHENTICATION REQUEST
 // ==========================================
 
 async function authRequest(endpoint, data) {
-
     const response = await fetch(`${AUTH_URL}/${endpoint}`, {
         method: "POST",
 
